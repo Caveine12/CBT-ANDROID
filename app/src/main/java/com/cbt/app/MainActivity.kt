@@ -379,6 +379,3 @@ class MainActivity : Activity() {
     private fun match() = LinearLayout.LayoutParams(-1, -2)
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }
-
-private fun String.toRequestBody(mediaType: MediaType) = RequestBody.create(mediaType, this)
-private fun String.toMediaType() = MediaType.parse(this)!!
