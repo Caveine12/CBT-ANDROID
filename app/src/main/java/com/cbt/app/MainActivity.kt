@@ -66,7 +66,7 @@ class MainActivity : Activity() {
             this.hint = hint
             setText(value)
             textSize = 15f
-            singleLine = true
+            isSingleLine = true
             setPadding(dp(13), dp(10), dp(13), dp(10))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.WHITE); cornerRadius = dp(10).toFloat()
