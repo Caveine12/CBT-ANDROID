@@ -1,0 +1,6 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+server/node_modules/
+server/logs/
