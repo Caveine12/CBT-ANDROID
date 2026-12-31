@@ -1,32 +1,41 @@
-# CBT E-Ujian Android — Full Source
+# CBT E-Ujian Android Native Kotlin — v3.0.0
 
-Aplikasi Android ini menggunakan WebView untuk membuka website CBT asli. Karena yang ditampilkan adalah website dari server, desain halaman, formulir, dashboard, ujian, dan hasil mengikuti sumber website yang ada di folder `cbt-server`.
+Aplikasi Android native Kotlin untuk CBT. Aplikasi **tidak menggunakan WebView** dan tidak memuat halaman HTML dari server. UI dibuat dengan komponen Android native; komunikasi ke server menggunakan HTTP JSON API dan session cookie `connect.sid`.
 
-## Build APK dan AAB
-1. Upload seluruh isi folder ini ke repository GitHub (folder `.github` harus ikut terunggah).
-2. Buka tab **Actions**.
-3. Jalankan workflow **Build CBT E-Ujian Android**.
-4. Unduh artifact `CBT-E-Ujian-Android`, berisi APK debug dan AAB release.
+## Fitur Android
+- Login admin/siswa melalui REST API.
+- Menyimpan session cookie agar login tetap aktif.
+- Dashboard siswa, daftar ujian, mulai ujian, pilihan jawaban, timer, pengiriman jawaban, dan riwayat hasil.
+- Dashboard admin, ringkasan, daftar ujian, aktif/nonaktif ujian, pembuatan ujian, daftar akun, dan rekap hasil.
+- Pengaturan alamat server dari aplikasi.
 
-Konfigurasi Gradle memakai Java 17 dan Kotlin JVM target 17.
+## Build APK
+1. Upload seluruh isi folder ini ke repository GitHub (sertakan folder `.github`).
+2. Buka **Actions** dan jalankan workflow **Build CBT E-Ujian Android**.
+3. Unduh artifact `CBT-E-Ujian-Android`.
+
+Project menggunakan Java 17, Kotlin 2.0.21, dan Android Gradle Plugin 8.7.3. Tidak membutuhkan dependency UI/network eksternal.
 
 ## Alamat server
-Aplikasi pertama kali membuka alamat Pinggy yang pernah digunakan:
-`https://bbzmn-203-33-35-84.run.pinggy-free.link`
+Alamat awal diatur pada `app/build.gradle.kts` melalui `CBT_START_URL`. Default saat ini adalah `http://127.0.0.1:3000` karena backend dijalankan pada HP yang sama. Jika backend berada di perangkat lain, ganti alamat melalui menu pengaturan server. Alamat dapat diganti dari menu **Pengaturan alamat server**.
 
-Alamat tunnel gratis dapat berubah atau kedaluwarsa. Jika berubah, tekan tombol Back ketika sudah berada di halaman awal aplikasi, pilih **Ubah alamat server**, lalu masukkan alamat baru. Server tetap dijalankan terpisah melalui Acode Terminal.
+Base URL harus berupa alamat server saja, tanpa `/api/v1`, contoh `https://alamat-tunnel-aktif` atau `http://192.168.1.10:3000`.
 
-## Menjalankan server dari Acode Terminal
-Masuk ke folder `cbt-server`, lalu jalankan:
+## Menjalankan backend
+Masuk ke `cbt-server`, kemudian:
 
 ```bash
 npm install
 npm start
 ```
 
-Server mendengarkan port 3000. Untuk akses dari luar jaringan, gunakan tunnel/hosting HTTPS yang aktif dan masukkan alamatnya ke aplikasi.
+API health check: `/api/v1/health`. Backend dan database pada folder `cbt-server` dipertahankan dari source yang diunggah.
 
-## Catatan
-- File backend, CSS, logo, dan database pada `cbt-server` disalin dari `cbt.zip` tanpa mengubah isi sumbernya.
-- Android WebView memerlukan koneksi internet ke server CBT.
-- Untuk rilis Play Store, gunakan server HTTPS yang stabil, session store persisten, secret sesi kuat, dan pengamanan backend. Jangan mengandalkan tunnel gratis sebagai server produksi.
+## Catatan jaringan
+- Jika server berjalan di HP yang sama dengan aplikasi: `http://127.0.0.1:3000`.
+- Jika server berjalan di HP lain dalam Wi-Fi/hotspot yang sama: gunakan IP lokal HP server dan port 3000.
+- Untuk akses internet, gunakan tunnel HTTPS yang aktif atau hosting HTTPS.
+- Jangan gunakan HTTP/tunnel gratis sebagai infrastruktur produksi sekolah tanpa pengamanan, session store persisten, secret sesi kuat, rate limit, dan backup database.
+
+## Akun awal backend
+Lihat `cbt-server/README.md`. Ganti password admin awal sebelum penggunaan.
