@@ -46,14 +46,14 @@ class MainActivity : Activity() {
     private fun setupRoot() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 247))
+            setBackgroundColor(Color.rgb(243, 247, 252))
             setPadding(dp(22), dp(20), dp(22), dp(24))
         }
         val scroll = ScrollView(this).apply { addView(root) }
         setContentView(scroll)
     }
 
-    private fun text(value: String, size: Float = 15f, color: Int = Color.rgb(35, 48, 43), bold: Boolean = false): TextView {
+    private fun text(value: String, size: Float = 15f, color: Int = Color.rgb(24, 40, 62), bold: Boolean = false): TextView {
         return TextView(this).apply {
             text = value
             textSize = size
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
             setPadding(dp(13), dp(10), dp(13), dp(10))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.WHITE); cornerRadius = dp(10).toFloat()
-                setStroke(dp(1), Color.rgb(215, 224, 219))
+                setStroke(dp(1), Color.rgb(227, 234, 243))
             }
             if (password) inputType = 129
         }
@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         text = label
         isAllCaps = false
         setTextColor(Color.WHITE)
-        backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(23, 107, 85))
+        backgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(37, 135, 223))
         setOnClickListener { onClick() }
     }
 
@@ -93,11 +93,13 @@ class MainActivity : Activity() {
         setupRoot()
         addBrandLogo(root)
         root.gravity = Gravity.CENTER_HORIZONTAL
-        root.addView(text("CBT V2", 30f, Color.rgb(16, 75, 61), true))
-        root.addView(text("Computer Based Test · Android", 14f, Color.GRAY))
-        root.addView(button("Ganti logo aplikasi") { chooseLogo() }, match())
-        root.addView(button("Gunakan logo Tut Wuri bawaan") { resetLogo() }, match())
-        gap(24)
+        root.addView(text("CBT Aplication", 12f, Color.rgb(37, 119, 183), true))
+        root.addView(text("E-Ujian", 30f, Color.rgb(23, 56, 95), true))
+        root.addView(text("Silakan masuk untuk melanjutkan ke aplikasi CBT E-Ujian.", 13f, Color.rgb(113, 128, 150)))
+        gap(18)
+        root.addView(text("Login", 21f, Color.rgb(24, 40, 62), true))
+        root.addView(text("Masukkan akun yang telah terdaftar", 12f, Color.rgb(113, 128, 150)))
+        gap(12)
         root.addView(text("Alamat server API", 14f, Color.DKGRAY, true))
         baseUrlInput = field("http://127.0.0.1:3000/api/v1", "http://127.0.0.1:3000/api/v1")
         root.addView(baseUrlInput, match())
@@ -134,8 +136,10 @@ class MainActivity : Activity() {
         currentScreen = "dashboard"
         setupRoot()
         addBrandLogo(root, 76)
-        root.addView(button("Ganti logo aplikasi") { chooseLogo() }, match())
-        root.addView(text("Halo, $userName 👋", 25f, Color.rgb(16, 75, 61), true))
+        if (userRole == "admin") {
+            root.addView(button("Pengaturan logo / favicon") { showBrandingSettings() }, match())
+        }
+        root.addView(text("Halo, $userName 👋", 25f, Color.rgb(23, 56, 95), true))
         root.addView(text(if (userRole == "admin") "Dashboard Admin" else "Dashboard Siswa", 15f, Color.GRAY))
         gap(16)
         root.addView(button("Muat ulang") { loadDashboard() }, match())
@@ -169,7 +173,7 @@ class MainActivity : Activity() {
                 panel.addView(infoCard("Jumlah siswa", data.optInt("student_count").toString()))
                 panel.addView(infoCard("Hasil ujian", data.optInt("result_count").toString()))
                 val exams = data.optJSONArray("exams")
-                panel.addView(text("Daftar ujian", 18f, Color.rgb(16, 75, 61), true))
+                panel.addView(text("Daftar ujian", 18f, Color.rgb(23, 56, 95), true))
                 if (exams == null || exams.length() == 0) panel.addView(text("Belum ada ujian."))
                 else for (i in 0 until exams.length()) {
                     val exam = exams.getJSONObject(i)
@@ -177,7 +181,7 @@ class MainActivity : Activity() {
                 }
             } else {
                 val exams = data.optJSONArray("exams")
-                panel.addView(text("Daftar ujian", 19f, Color.rgb(16, 75, 61), true))
+                panel.addView(text("Daftar ujian", 19f, Color.rgb(23, 56, 95), true))
                 if (exams == null || exams.length() == 0) panel.addView(text("Belum ada ujian tersedia."))
                 else for (i in 0 until exams.length()) {
                     val exam = exams.getJSONObject(i)
@@ -187,14 +191,14 @@ class MainActivity : Activity() {
                         setPadding(dp(14), dp(10), dp(14), dp(10))
                         background = android.graphics.drawable.GradientDrawable().apply {
                             setColor(Color.WHITE); cornerRadius = dp(12).toFloat()
-                            setStroke(dp(1), Color.rgb(225, 232, 228))
+                            setStroke(dp(1), Color.rgb(227, 234, 243))
                         }
                     }
-                    card.addView(text(exam.optString("title"), 17f, Color.rgb(35, 48, 43), true))
+                    card.addView(text(exam.optString("title"), 17f, Color.rgb(24, 40, 62), true))
                     card.addView(text("${exam.optString("subject")} · ${exam.optInt("duration")} menit · ${exam.optInt("question_count")} soal", 13f, Color.GRAY))
                     val done = exam.optBoolean("completed")
                     val available = exam.optBoolean("available")
-                    card.addView(text(when { done -> "Sudah dikerjakan"; available -> "Tersedia"; else -> "Belum dibuka / jadwal berakhir" }, 13f, if (done) Color.GRAY else Color.rgb(23, 107, 85)))
+                    card.addView(text(when { done -> "Sudah dikerjakan"; available -> "Tersedia"; else -> "Belum dibuka / jadwal berakhir" }, 13f, if (done) Color.GRAY else Color.rgb(37, 135, 223)))
                     if (!done && available) card.addView(button("Mulai ujian") { startExam(id) })
                     val lp = LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(10)
                     panel.addView(card, lp)
@@ -225,6 +229,21 @@ class MainActivity : Activity() {
         parent.addView(image, lp)
     }
 
+    private fun showBrandingSettings() {
+        if (userRole != "admin") return
+        currentScreen = "branding"
+        setupRoot()
+        addBrandLogo(root, 112)
+        root.addView(text("Pengaturan Identitas", 24f, Color.rgb(23, 56, 95), true))
+        root.addView(text("Atur logo yang tampil pada aplikasi CBT.", 13f, Color.rgb(113, 128, 150)))
+        gap(16)
+        root.addView(button("Pilih logo dari perangkat") { chooseLogo() }, match())
+        gap(8)
+        root.addView(button("Pulihkan logo Tut Wuri Handayani") { resetLogo() }, match())
+        gap(8)
+        root.addView(button("Kembali ke dashboard") { showDashboard() }, match())
+    }
+
     private fun chooseLogo() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -237,7 +256,7 @@ class MainActivity : Activity() {
     private fun resetLogo() {
         logoPrefs.edit().remove("logo_uri").apply()
         toast("Logo Tut Wuri bawaan digunakan kembali")
-        if (currentScreen == "dashboard") showDashboard() else showLogin()
+        if (currentScreen == "dashboard" || currentScreen == "branding") showDashboard() else showLogin()
     }
 
     @Deprecated("Deprecated by Android, retained for compatibility with the project's minimal dependencies")
@@ -250,7 +269,7 @@ class MainActivity : Activity() {
         } catch (_: SecurityException) { }
         logoPrefs.edit().putString("logo_uri", uri.toString()).apply()
         toast("Logo aplikasi berhasil diganti")
-        if (currentScreen == "dashboard") showDashboard() else showLogin()
+        if (currentScreen == "dashboard" || currentScreen == "branding") showDashboard() else showLogin()
     }
 
     private fun startExam(examId: Int) {
@@ -269,7 +288,7 @@ class MainActivity : Activity() {
         val exam = data.optJSONObject("exam") ?: JSONObject()
         val questions = data.optJSONArray("questions") ?: org.json.JSONArray()
         val answers = JSONObject()
-        root.addView(text(exam.optString("title", "Ujian"), 23f, Color.rgb(16, 75, 61), true))
+        root.addView(text(exam.optString("title", "Ujian"), 23f, Color.rgb(23, 56, 95), true))
         root.addView(text("Waktu tersisa: ${data.optInt("remaining_seconds") / 60} menit", 14f, Color.GRAY))
         gap(12)
         for (i in 0 until questions.length()) {
@@ -280,10 +299,10 @@ class MainActivity : Activity() {
                 setPadding(dp(14), dp(12), dp(14), dp(12))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(Color.WHITE); cornerRadius = dp(12).toFloat()
-                    setStroke(dp(1), Color.rgb(225, 232, 228))
+                    setStroke(dp(1), Color.rgb(227, 234, 243))
                 }
             }
-            card.addView(text("${i + 1}. ${q.optString("question")}", 16f, Color.rgb(35, 48, 43), true))
+            card.addView(text("${i + 1}. ${q.optString("question")}", 16f, Color.rgb(24, 40, 62), true))
             val options = q.optJSONObject("options") ?: JSONObject()
             val group = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
             for (key in listOf("A", "B", "C", "D", "E")) {
@@ -316,8 +335,8 @@ class MainActivity : Activity() {
                         val resultData = result.optJSONObject("data")
                         if (resultData != null) {
                             setupRoot()
-                            root.addView(text("Ujian selesai!", 27f, Color.rgb(16, 75, 61), true))
-                            root.addView(text("Nilai: ${resultData.optInt("score")}", 23f, Color.rgb(23, 107, 85), true))
+                            root.addView(text("Ujian selesai!", 27f, Color.rgb(23, 56, 95), true))
+                            root.addView(text("Nilai: ${resultData.optInt("score")}", 23f, Color.rgb(37, 135, 223), true))
                             root.addView(text("Benar: ${resultData.optInt("correct")} dari ${resultData.optInt("total")} soal"))
                             gap(18)
                             root.addView(button("Kembali ke dashboard") { showDashboard() }, match())
@@ -330,7 +349,7 @@ class MainActivity : Activity() {
     private fun loadResults(panel: LinearLayout) {
         request("GET", "/student/results", null) { response ->
             panel.removeAllViews()
-            panel.addView(text("Riwayat hasil ujian", 19f, Color.rgb(16, 75, 61), true))
+            panel.addView(text("Riwayat hasil ujian", 19f, Color.rgb(23, 56, 95), true))
             val arr = response.optJSONObject("data")?.optJSONArray("results")
             if (arr == null || arr.length() == 0) panel.addView(text("Belum ada hasil ujian."))
             else for (i in 0 until arr.length()) {
@@ -347,9 +366,9 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(10), dp(14), dp(10))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Color.WHITE); cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), Color.rgb(225, 232, 228))
+                setStroke(dp(1), Color.rgb(227, 234, 243))
             }
-            addView(text(title, 16f, Color.rgb(35, 48, 43), true))
+            addView(text(title, 16f, Color.rgb(24, 40, 62), true))
             addView(text(detail, 13f, Color.GRAY))
         }
         val lp = LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = dp(10)
@@ -379,3 +398,4 @@ class MainActivity : Activity() {
     private fun match() = LinearLayout.LayoutParams(-1, -2)
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 }
+
